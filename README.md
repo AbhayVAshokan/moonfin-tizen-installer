@@ -40,21 +40,39 @@ Follow the [Samsung uninstall instructions](https://www.samsung.com/in/support/t
 - Run the command below from the cloned repository directory, replacing the first argument with the IP of your Samsung TV
   - If you just want to install the default build, do not put anything after the IP address.
   - (Optional) You can provide preferred [Moonfin release](https://github.com/Moonfin-Client/Smart-TV/releases) tag URL as second argument. By default, latest version is used. This is useful if you want to install a specific Moonfin version.
-  - If you do not want to use either of these options and just install the default build, do not put anything after the IP address.
+  - (Optional) You can pick which Tizen build variant to install by passing its name: `Legacy`, `Oblong` or `Regular`. `Regular` is used when nothing is given.
+  - Both optional arguments can be given in either order.
 
 ```bash
-docker run --rm abhayvashokan/moonfin-installer <samsung tv ip> [tag url]
+docker run --rm abhayvashokan/moonfin-installer <samsung tv ip> [tag url] [variant]
 ```
 
 Examples:
 
 ```bash
-# Install latest version
+# Install latest version, Regular build (default)
 docker run --rm abhayvashokan/moonfin-installer 192.168.0.10
 
+# Install the Legacy build of the latest version
+docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 Legacy
+
+# Install the Oblong build of the latest version
+docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 Oblong
+
 # Install specific version
-docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 "https://github.com/Moonfin-Client/Smart-TV/releases/tag/v2.3.0"
+docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 "https://github.com/Moonfin-Client/Smart-TV/releases/tag/3.1.1"
+
+# Install specific version and variant
+docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 "https://github.com/Moonfin-Client/Smart-TV/releases/tag/3.1.1" Legacy
 ```
+
+Running the container without any argument prints the usage message, including the
+available variants.
+
+Older releases are still installable: releases before the `Moonfin_Tizen_<Variant>_<version>.wgt`
+naming shipped a single package, and the installer falls back to those file names
+automatically. When that happens with an explicitly chosen variant, the output says so instead
+of failing.
 
 ### Validating Success
 
@@ -65,7 +83,7 @@ docker run --rm abhayvashokan/moonfin-installer 192.168.0.10 "https://github.com
   Add `--ulimit nofile=1024:65536` to the `docker run` command:
 
   ```bash
-  docker run --ulimit nofile=1024:65536 --rm abhayvashokan/moonfin-installer <samsung tv ip> [tag url]
+  docker run --ulimit nofile=1024:65536 --rm abhayvashokan/moonfin-installer <samsung tv ip> [tag url] [variant]
   ```
 
 - install failed[118, -11], reason: Author certificate not match :
@@ -94,7 +112,7 @@ like the Raspberry Pi, which run ARM chips, are not yet supported.
 Use the `--platform linux/amd64"` argument on the original command. This should look something like this:
 
 ```bash
-docker run --rm --platform linux/amd64 abhayvashokan/moonfin-installer <samsung tv ip> [tag url]`
+docker run --rm --platform linux/amd64 abhayvashokan/moonfin-installer <samsung tv ip> [tag url] [variant]`
 ```
 
 - install failed[118, -12], reason: Check certificate error : :Invalid certificate chain with certificate in signature.
@@ -136,7 +154,7 @@ cd moonfin-installer
 docker build --platform linux/amd64 -t moonfin-installer .
 
 # Use your locally built image
-docker run --rm moonfin-installer <samsung tv ip> [tag url]
+docker run --rm moonfin-installer <samsung tv ip> [tag url] [variant]
 ```
 
 ### Setting up Samsung Certificates for Local Development
